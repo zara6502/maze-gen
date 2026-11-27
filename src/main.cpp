@@ -148,7 +148,7 @@ void addRooms(Maze& m, std::mt19937_64& rng, const Options& o) {
     const int minSide = std::min(m.w, m.h);
     const int roomLo = std::min(o.roomMin, minSide);
     const int roomHi = std::max(roomLo, std::min(o.roomMax, minSide));
-    const int attempts = std::max(1, (m.w * m.h * o.roomDensity) / 100 / std::max(1, roomLo * roomLo));
+    const int attempts = static_cast<int>(std::max(1LL, (static_cast<long long>(m.w) * m.h * o.roomDensity) / 100 / std::max(1, roomLo * roomLo)));
     for (int n = 0; n < attempts; ++n) {
         const int rw = randomInt(rng, roomLo, roomHi);
         const int rh = randomInt(rng, roomLo, roomHi);
