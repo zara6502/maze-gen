@@ -19,7 +19,7 @@ def run_case(algorithm, extra=()):
             grid = (out / f"{stem}.txt").read_text().splitlines()
             meta = json.loads((out / f"{stem}.json").read_text())
             assert len(grid) == 27 and all(len(row) == 35 for row in grid)
-            assert sum(row.count("E") for row in grid) == 2
+            assert sum(row.count("E") for row in grid) == 1
             assert sum(row.count("S") for row in grid) == 1
             assert meta["width"] == 17 and meta["height"] == 13
             assert meta["exit"]["side"] == "right"
