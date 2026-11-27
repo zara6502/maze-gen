@@ -243,7 +243,7 @@ std::vector<std::string> asciiMap(const Maze& m) {
     out[static_cast<std::size_t>(2 * sy + 1)][static_cast<std::size_t>(2 * sx + 1)] = 'S';
     const int ox = 2 * ex + 1 + DX[static_cast<std::size_t>(m.exitDir)];
     const int oy = 2 * ey + 1 + DY[static_cast<std::size_t>(m.exitDir)];
-    out[static_cast<std::size_t>(oy)][static_cast<std::size_t>(ox)] = 'E';
+    out[static_cast<std::size_t>(oy)][static_cast<std::size_t>(ox)] = ' ';
     return out;
 }
 
