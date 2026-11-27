@@ -145,10 +145,13 @@ void generatePrim(Maze& m, std::mt19937_64& rng) {
 // Opens passages inside randomly placed rectangles. It only adds edges, so connectivity is preserved.
 void addRooms(Maze& m, std::mt19937_64& rng, const Options& o) {
     if (o.roomDensity == 0) return;
-    const int attempts = std::max(1, (m.w * m.h * o.roomDensity) / 100 / std::max(1, o.roomMin * o.roomMin));
+    const int minSide = std::min(m.w, m.h);
+    const int roomLo = std::min(o.roomMin, minSide);
+    const int roomHi = std::max(roomLo, std::min(o.roomMax, minSide));
+    const int attempts = std::max(1, (m.w * m.h * o.roomDensity) / 100 / std::max(1, roomLo * roomLo));
     for (int n = 0; n < attempts; ++n) {
-        const int rw = std::min(m.w, randomInt(rng, o.roomMin, o.roomMax));
-        const int rh = std::min(m.h, randomInt(rng, o.roomMin, o.roomMax));
+        const int rw = randomInt(rng, roomLo, roomHi);
+        const int rh = randomInt(rng, roomLo, roomHi);
         const int x0 = randomInt(rng, 0, m.w - rw);
         const int y0 = randomInt(rng, 0, m.h - rh);
         for (int y = y0; y < y0 + rh; ++y) {
@@ -289,6 +292,7 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
     if (!f) throw std::runtime_error("cannot write " + path.string());
     const int ex = m.exitCell % m.w, ey = m.exitCell / m.w;
     const int sx = m.startCell % m.w, sy = m.startCell / m.w;
+    const std::array<const char*, 4> sideNames{"top", "right", "bottom", "left"};
     int passages = 0;
     for (unsigned char v : m.links) passages += ((v & E) != 0) + ((v & S) != 0);
     f << "{\n"
@@ -304,7 +308,7 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
       << "  \"room_density\": " << (o.algorithm == "rooms" ? o.roomDensity : 0) << ",\n"
       << "  \"passages\": " << passages << ",\n"
       << "  \"start\": {\"x\": " << sx << ", \"y\": " << sy << "},\n"
-      << "  \"exit\": {\"x\": " << ex << ", \"y\": " << ey << ", \"side\": \"" << o.exitSide << "\"},\n"
+      << "  \"exit\": {\"x\": " << ex << ", \"y\": " << ey << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"},\n"
       << "  \"map_width\": " << (2 * m.w + 1) << ",\n"
       << "  \"map_height\": " << (2 * m.h + 1) << "\n"
       << "}\n";
