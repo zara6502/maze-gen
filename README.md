@@ -83,7 +83,7 @@ Each generated maze has a matching set of files:
 - `maze_000001.json` — generation parameters, seed, start/exit coordinates and passage count.
 - `maze_000001.pgm` — optional grayscale preview (`--format pgm` or `both`).
 
-The ASCII map uses a conventional wall-and-passage grid. Logical cells are at odd coordinates (zero-based); walls between adjacent cells occupy the intervening positions. The exit is represented by an `E` at the boundary opening and another `E` in its boundary cell. The start is the cell farthest from the exit in passage distance.
+The ASCII map uses a conventional wall-and-passage grid. Logical cells are at odd coordinates (zero-based); walls between adjacent cells occupy the intervening positions. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
 
 For solver benchmarks, the map is intentionally plain text and does not encode solver-specific rules. A consumer can treat `#` as blocked and every other character as traversable, or use the JSON coordinates when it needs explicit start/exit metadata.
 
