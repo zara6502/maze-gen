@@ -43,13 +43,13 @@ Generate 100 DFS mazes, each with an exact 101×101 output map:
 ./build/maze-gen --algorithm dfs --width 101 --height 101 --count 100 --seed 1 --out output/dfs
 ```
 
-Generate an exact 201×101 output map with braided passages:
+Generate another exact 101×101 output map with braided passages:
 
 ```bash
 ./build/maze-gen --algorithm prim --width 101 --height 101 --count 100 --seed 1 --braid 25 --out output/prim
 ```
 
-Generate exact 201×151 room-heavy maps and PGM previews:
+Generate exact 101×101 room-heavy maps and PGM previews:
 
 ```bash
 ./build/maze-gen --algorithm rooms --width 101 --height 101 --count 50 --seed 9001 --room-density 60 --room-min 3 --room-max 8 --format both --out output/rooms
@@ -93,7 +93,7 @@ The same build, options and base seed produce the same batch. The metadata JSON 
 
 `base_seed + index × 0x9E3779B97F4A7C15` (64-bit unsigned arithmetic).
 
-The generator version, per-map seed, `map_file`, and exported dimensions are recorded in metadata. A solver can accept this JSON description and locate the matching ASCII map without reconstructing the filename. Reproducibility across different generator versions is not guaranteed.
+Metadata format version 2 records the generator version, per-map seed, `map_file`, and exact exported dimensions. A solver can accept this JSON description and locate the matching ASCII map without reconstructing the filename. Reproducibility across different generator versions is not guaranteed.
 
 ## Current scope
 
