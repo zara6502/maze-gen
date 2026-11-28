@@ -239,7 +239,8 @@ std::vector<std::string> asciiMap(const Maze& m, int outW, int outH) {
     const int ex = m.exitCell % m.w, ey = m.exitCell / m.w;
     const int sx = m.startCell % m.w, sy = m.startCell / m.w;
     out[static_cast<std::size_t>(2 * ey + 1)][static_cast<std::size_t>(2 * ex + 1)] = 'E';
-    out[static_cast<std::size_t>(2 * sy + 1)][static_cast<std::size_t>(2 * sx + 1)] = 'S';
+    if (m.startCell != m.exitCell)
+        out[static_cast<std::size_t>(2 * sy + 1)][static_cast<std::size_t>(2 * sx + 1)] = 'S';
     const int ox = 2 * ex + 1 + DX[static_cast<std::size_t>(m.exitDir)];
     const int oy = 2 * ey + 1 + DY[static_cast<std::size_t>(m.exitDir)];
     out[static_cast<std::size_t>(oy)][static_cast<std::size_t>(ox)] = ' ';
@@ -267,7 +268,8 @@ void writePgm(const fs::path& path, const Maze& m, int outW, int outH) {
     const int ex = m.exitCell % m.w, ey = m.exitCell / m.w;
     const int sx = m.startCell % m.w, sy = m.startCell / m.w;
     pixels[static_cast<std::size_t>((2 * ey + 1) * outW + 2 * ex + 1)] = 128;
-    pixels[static_cast<std::size_t>((2 * sy + 1) * outW + 2 * sx + 1)] = 200;
+    if (m.startCell != m.exitCell)
+        pixels[static_cast<std::size_t>((2 * sy + 1) * outW + 2 * sx + 1)] = 200;
     const int ox = 2 * ex + 1 + DX[static_cast<std::size_t>(m.exitDir)];
     const int oy = 2 * ey + 1 + DY[static_cast<std::size_t>(m.exitDir)];
     pixels[static_cast<std::size_t>(oy * outW + ox)] = 128;
@@ -383,7 +385,7 @@ Options parseArgs(int argc, char** argv) {
         else if (a == "--out") o.out = value(i, a);
         else throw std::runtime_error("unknown option: " + a);
     }
-    if (o.width < 5 || o.height < 5 || o.count < 1) throw std::runtime_error("width/height must be >= 5 and count >= 1");
+    if (o.width < 5 || o.height < 5 || o.count < 1) throw std::runtime_error("width/height must be >= 3 and count >= 1");
     const long long cellWidth = (o.width - 1) / 2;
     const long long cellHeight = (o.height - 1) / 2;
     if (o.width > 20001 || o.height > 20001 || cellWidth * cellHeight > 25000000LL)
