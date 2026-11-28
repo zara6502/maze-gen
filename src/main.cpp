@@ -385,7 +385,7 @@ Options parseArgs(int argc, char** argv) {
         else if (a == "--out") o.out = value(i, a);
         else throw std::runtime_error("unknown option: " + a);
     }
-    if (o.width < 5 || o.height < 5 || o.count < 1) throw std::runtime_error("width/height must be >= 3 and count >= 1");
+    if (o.width < 3 || o.height < 3 || o.count < 1) throw std::runtime_error("width/height must be >= 3 and count >= 1");
     const long long cellWidth = (o.width - 1) / 2;
     const long long cellHeight = (o.height - 1) / 2;
     if (o.width > 20001 || o.height > 20001 || cellWidth * cellHeight > 25000000LL)
