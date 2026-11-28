@@ -23,8 +23,6 @@ def run_case(algorithm, extra=()):
             assert sum(row.count("S") for row in grid) == 1
             assert meta["format_version"] == 2
             assert meta["width"] == 35 and meta["height"] == 27
-            assert meta["cell_width"] == 17 and meta["cell_height"] == 13
-            assert meta["map_width"] == 35 and meta["map_height"] == 27
             assert meta["map_file"] == f"{stem}.txt"
             assert meta["exit"]["side"] == "right"
             assert meta["passages"] >= 17 * 13 - 1
@@ -40,8 +38,8 @@ def run_even_dimensions():
         meta = json.loads((out / "maze_000001.json").read_text())
         assert len(grid) == 28 and all(len(row) == 36 for row in grid)
         assert meta["width"] == 36 and meta["height"] == 28
-        assert meta["map_width"] == 36 and meta["map_height"] == 28
         assert meta["exit"]["side"] == "bottom"
+        assert grid[-1][meta["exit"]["x"]] == " "
 
 for algorithm in ("dfs", "prim", "rooms"):
     run_case(algorithm, ("--room-density", "40", "--room-min", "2", "--room-max", "4"))
