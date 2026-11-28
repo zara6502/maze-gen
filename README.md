@@ -80,7 +80,7 @@ Dimensions refer to logical maze cells. The exported map is always `(2×width+1)
 Each generated maze has a matching set of files:
 
 - `maze_000001.txt` — ASCII map: `#` wall, space passage, `S` start, `E` exit.
-- `maze_000001.json` — generation parameters, seed, start/exit coordinates and passage count.
+- `maze_000001.json` — generation parameters, seed, start/exit coordinates, passage count, exported map dimensions, and the relative `map_file` name.
 - `maze_000001.pgm` — optional grayscale preview (`--format pgm` or `both`).
 
 The ASCII map uses a conventional wall-and-passage grid. Logical cells are at odd coordinates (zero-based); walls between adjacent cells occupy the intervening positions. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
@@ -93,7 +93,7 @@ The same build, options and base seed produce the same batch. Each map gets a de
 
 `base_seed + index × 0x9E3779B97F4A7C15` (64-bit unsigned arithmetic).
 
-The generator version and per-map seed are recorded in metadata. Reproducibility across different generator versions is not guaranteed.
+The generator version, per-map seed, `map_file`, and exported dimensions are recorded in metadata. A solver can accept this JSON description and locate the matching ASCII map without reconstructing the filename. Reproducibility across different generator versions is not guaranteed.
 
 ## Current scope
 
