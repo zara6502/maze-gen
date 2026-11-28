@@ -243,6 +243,10 @@ std::vector<std::string> asciiMap(const Maze& m, int outW, int outH) {
     const int ox = 2 * ex + 1 + DX[static_cast<std::size_t>(m.exitDir)];
     const int oy = 2 * ey + 1 + DY[static_cast<std::size_t>(m.exitDir)];
     out[static_cast<std::size_t>(oy)][static_cast<std::size_t>(ox)] = ' ';
+    if (outW % 2 == 0 && m.exitDir == 1)
+        out[static_cast<std::size_t>(oy)][static_cast<std::size_t>(outW - 1)] = ' ';
+    if (outH % 2 == 0 && m.exitDir == 2)
+        out[static_cast<std::size_t>(outH - 1)][static_cast<std::size_t>(ox)] = ' ';
     return out;
 }
 
@@ -267,6 +271,10 @@ void writePgm(const fs::path& path, const Maze& m, int outW, int outH) {
     const int ox = 2 * ex + 1 + DX[static_cast<std::size_t>(m.exitDir)];
     const int oy = 2 * ey + 1 + DY[static_cast<std::size_t>(m.exitDir)];
     pixels[static_cast<std::size_t>(oy * outW + ox)] = 128;
+    if (outW % 2 == 0 && m.exitDir == 1)
+        pixels[static_cast<std::size_t>(oy * outW + outW - 1)] = 255;
+    if (outH % 2 == 0 && m.exitDir == 2)
+        pixels[static_cast<std::size_t>((outH - 1) * outW + ox)] = 255;
     std::ofstream f(path);
     if (!f) throw std::runtime_error("cannot write " + path.string());
     f << "P2\n" << outW << ' ' << outH << "\n255\n";
