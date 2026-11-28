@@ -37,19 +37,19 @@ ctest --test-dir build --output-on-failure
 
 ## Quick start
 
-Generate 100 DFS mazes, each 101×101 logical cells:
+Generate 100 DFS mazes, each with an exact 101×101 output map:
 
 ```bash
 ./build/maze-gen --algorithm dfs --width 101 --height 101 --count 100 --seed 1 --out output/dfs
 ```
 
-Generate a Prim batch with braided passages:
+Generate an exact 201×101 output map with braided passages:
 
 ```bash
 ./build/maze-gen --algorithm prim --width 101 --height 101 --count 100 --seed 1 --braid 25 --out output/prim
 ```
 
-Generate room-heavy maps and PGM previews:
+Generate exact 201×151 room-heavy maps and PGM previews:
 
 ```bash
 ./build/maze-gen --algorithm rooms --width 101 --height 101 --count 50 --seed 9001 --room-density 60 --room-min 3 --room-max 8 --format both --out output/rooms
@@ -60,8 +60,8 @@ Generate room-heavy maps and PGM previews:
 | Option | Default | Description |
 |---|---:|---|
 | `--algorithm dfs\|prim\|rooms` | `dfs` | Generation algorithm |
-| `--width N` | 51 | Logical width in cells |
-| `--height N` | 51 | Logical height in cells |
+| `--width N` | 51 | Exact output map width in characters |
+| `--height N` | 51 | Exact output map height in characters |
 | `--count N` | 1 | Number of maps |
 | `--seed N` | 1 | 64-bit base seed |
 | `--braid 0..100` | 0 | Percentage chance to open a passage from each dead end |
@@ -73,23 +73,23 @@ Generate room-heavy maps and PGM previews:
 | `--out DIR` | `mazes` | Output directory |
 | `--help` | | Print help |
 
-Width and height are independent, so rectangular mazes are supported. They refer to logical maze cells. The exported ASCII map is `(2×width+1) × (2×height+1)`, so a 21×41 logical maze becomes a 43×83 text grid.
+Width and height are independent and describe the exact output dimensions. A request for `--width 83 --height 43` creates a text map with exactly 83 columns and 43 rows. Odd and even dimensions are accepted. The generator's internal cell-and-wall representation is an implementation detail.
 
 ## Output format
 
 Each generated maze has a matching set of files:
 
 - `maze_000001.txt` — ASCII map: `#` wall, space passage, `S` start, `E` exit.
-- `maze_000001.json` — generation parameters, seed, start/exit coordinates, passage count, exported map dimensions, and the relative `map_file` name.
+- `maze_000001.json` — generation parameters, seed, start/exit map coordinates, internal cell-grid dimensions (`cell_width`, `cell_height`), passage count, exact map dimensions (`width`, `height`, also repeated as `map_width`, `map_height`), and the relative `map_file` name.
 - `maze_000001.pgm` — optional grayscale preview (`--format pgm` or `both`).
 
-The ASCII map uses a conventional wall-and-passage grid. Logical cells are at odd coordinates (zero-based); walls between adjacent cells occupy the intervening positions. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
+The ASCII map uses a conventional wall-and-passage grid. `width` and `height` always refer to the emitted text map, not the internal generator graph. Internal cell coordinates are available separately in the JSON metadata. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
 
 For solver benchmarks, the map is intentionally plain text and does not encode solver-specific rules. A consumer can treat `#` as blocked and every other character as traversable, or use the JSON coordinates when it needs explicit start/exit metadata.
 
 ## Reproducibility
 
-The same build, options and base seed produce the same batch. The metadata JSON records logical width/height, exported map_width/map_height, the map_file name, and the per-map seed. Each map gets a derived seed:
+The same build, options and base seed produce the same batch. The metadata JSON records exact output width/height, internal cell_width/cell_height, the map_file name, and the per-map seed. Each map gets a derived seed:
 
 `base_seed + index × 0x9E3779B97F4A7C15` (64-bit unsigned arithmetic).
 
