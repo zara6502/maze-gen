@@ -341,8 +341,8 @@ Options:
   --out DIR                    Output directory (default: mazes)
   --help                       Show this help
 
-Each maze gets a map file and a JSON metadata file. Width/height are exact
-exported map dimensions; JSON also records the internal cell-grid dimensions.
+Each maze gets a map file and a JSON metadata file. Width/height are the exact
+map dimensions; JSON contains the matching map filename and map metadata.
 )";
 }
 
