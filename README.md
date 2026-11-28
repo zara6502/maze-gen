@@ -73,7 +73,7 @@ Generate room-heavy maps and PGM previews:
 | `--out DIR` | `mazes` | Output directory |
 | `--help` | | Print help |
 
-Dimensions refer to logical maze cells. The exported map is always `(2×width+1) × (2×height+1)`.
+Width and height are independent, so rectangular mazes are supported. They refer to logical maze cells. The exported ASCII map is `(2×width+1) × (2×height+1)`, so a 21×41 logical maze becomes a 43×83 text grid.
 
 ## Output format
 
@@ -89,7 +89,7 @@ For solver benchmarks, the map is intentionally plain text and does not encode s
 
 ## Reproducibility
 
-The same build, options and base seed produce the same batch. Each map gets a derived seed:
+The same build, options and base seed produce the same batch. The metadata JSON records logical width/height, exported map_width/map_height, the map_file name, and the per-map seed. Each map gets a derived seed:
 
 `base_seed + index × 0x9E3779B97F4A7C15` (64-bit unsigned arithmetic).
 
