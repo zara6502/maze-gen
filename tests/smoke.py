@@ -22,6 +22,8 @@ def run_case(algorithm, extra=()):
             assert sum(row.count("E") for row in grid) == 1
             assert sum(row.count("S") for row in grid) == 1
             assert meta["width"] == 17 and meta["height"] == 13
+            assert meta["map_width"] == 35 and meta["map_height"] == 27
+            assert meta["map_file"] == f"{stem}.txt"
             assert meta["exit"]["side"] == "right"
             assert meta["passages"] >= 17 * 13 - 1
 
