@@ -60,8 +60,8 @@ Generate exact 101×101 room-heavy maps and PGM previews:
 | Option | Default | Description |
 |---|---:|---|
 | `--algorithm dfs\|prim\|rooms` | `dfs` | Generation algorithm |
-| `--width N` | 51 | Exact output map width in characters |
-| `--height N` | 51 | Exact output map height in characters |
+| `--width N` | 51 | Exact output map width in characters (minimum 3) |
+| `--height N` | 51 | Exact output map height in characters (minimum 3) |
 | `--count N` | 1 | Number of maps |
 | `--seed N` | 1 | 64-bit base seed |
 | `--braid 0..100` | 0 | Percentage chance to open a passage from each dead end |
