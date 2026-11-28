@@ -311,17 +311,11 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
       << "  \"index\": " << index << ",\n"
       << "  \"width\": " << o.width << ",\n"
       << "  \"height\": " << o.height << ",\n"
-      << "  \"cell_width\": " << m.w << ",\n"
-      << "  \"cell_height\": " << m.h << ",\n"
       << "  \"braid_percent\": " << o.braid << ",\n"
       << "  \"room_density\": " << (o.algorithm == "rooms" ? o.roomDensity : 0) << ",\n"
       << "  \"passages\": " << passages << ",\n"
       << "  \"start\": {\"x\": " << (2 * sx + 1) << ", \"y\": " << (2 * sy + 1) << "},\n"
-      << "  \"exit\": {\"x\": " << (2 * ex + 1) << ", \"y\": " << (2 * ey + 1) << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"},\n"
-      << "  \"start_cell\": {\"x\": " << sx << ", \"y\": " << sy << "},\n"
-      << "  \"exit_cell\": {\"x\": " << ex << ", \"y\": " << ey << "},\n"
-      << "  \"map_width\": " << o.width << ",\n"
-      << "  \"map_height\": " << o.height << "\n"
+      << "  \"exit\": {\"x\": " << (2 * ex + 1) << ", \"y\": " << (2 * ey + 1) << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"}\n"
       << "}\n";
 }
 
