@@ -24,8 +24,8 @@ constexpr std::array<int, 4> BIT{N, E, S, W};
 constexpr std::array<int, 4> OPP{S, W, N, E};
 
 struct Options {
-    int width = 51;
-    int height = 51;
+    int width = 51;  // exact exported map width
+    int height = 51; // exact exported map height
     int count = 1;
     int braid = 0;
     int roomDensity = 25;
@@ -226,8 +226,7 @@ void chooseStartFarthest(Maze& m) {
     m.startCell = farthest;
 }
 
-std::vector<std::string> asciiMap(const Maze& m) {
-    const int outW = 2 * m.w + 1, outH = 2 * m.h + 1;
+std::vector<std::string> asciiMap(const Maze& m, int outW, int outH) {
     std::vector<std::string> out(static_cast<std::size_t>(outH), std::string(static_cast<std::size_t>(outW), '#'));
     for (int y = 0; y < m.h; ++y) {
         for (int x = 0; x < m.w; ++x) {
@@ -247,14 +246,13 @@ std::vector<std::string> asciiMap(const Maze& m) {
     return out;
 }
 
-void writeAscii(const fs::path& path, const Maze& m) {
+void writeAscii(const fs::path& path, const Maze& m, int outW, int outH) {
     std::ofstream f(path);
     if (!f) throw std::runtime_error("cannot write " + path.string());
-    for (const auto& row : asciiMap(m)) f << row << '\n';
+    for (const auto& row : asciiMap(m, outW, outH)) f << row << '\n';
 }
 
-void writePgm(const fs::path& path, const Maze& m) {
-    const int outW = 2 * m.w + 1, outH = 2 * m.h + 1;
+void writePgm(const fs::path& path, const Maze& m, int outW, int outH) {
     std::vector<int> pixels(static_cast<std::size_t>(outW * outH), 0);
     for (int y = 0; y < m.h; ++y) for (int x = 0; x < m.w; ++x) {
         const int i = m.index(x, y);
@@ -303,15 +301,17 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
       << "  \"algorithm\": \"" << jsonEscape(o.algorithm) << "\",\n"
       << "  \"seed\": " << mazeSeed << ",\n"
       << "  \"index\": " << index << ",\n"
-      << "  \"width\": " << m.w << ",\n"
-      << "  \"height\": " << m.h << ",\n"
+      << "  \"width\": " << o.width << ",\n"
+      << "  \"height\": " << o.height << ",\n"
+      << "  \"cell_width\": " << m.w << ",\n"
+      << "  \"cell_height\": " << m.h << ",\n"
       << "  \"braid_percent\": " << o.braid << ",\n"
       << "  \"room_density\": " << (o.algorithm == "rooms" ? o.roomDensity : 0) << ",\n"
       << "  \"passages\": " << passages << ",\n"
-      << "  \"start\": {\"x\": " << sx << ", \"y\": " << sy << "},\n"
-      << "  \"exit\": {\"x\": " << ex << ", \"y\": " << ey << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"},\n"
-      << "  \"map_width\": " << (2 * m.w + 1) << ",\n"
-      << "  \"map_height\": " << (2 * m.h + 1) << "\n"
+      << "  \"start\": {\"x\": " << (2 * sx + 1) << ", \"y\": " << (2 * sy + 1) << "},\n"
+      << "  \"exit\": {\"x\": " << (2 * ex + 1) << ", \"y\": " << (2 * ey + 1) << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"},\n"
+      << "  \"map_width\": " << o.width << ",\n"
+      << "  \"map_height\": " << o.height << "\n"
       << "}\n";
 }
 
@@ -324,8 +324,8 @@ Usage:
 
 Options:
   --algorithm dfs|prim|rooms   Generator (default: dfs)
-  --width N                    Logical maze width in cells (default: 51)
-  --height N                   Logical maze height in cells (default: 51)
+  --width N                    Exact output map width in characters (default: 51)
+  --height N                   Exact output map height in characters (default: 51)
   --count N                    Number of mazes (default: 1)
   --seed N                     Base 64-bit seed (default: 1)
   --braid 0..100               Chance to open dead-end passages (default: 0)
@@ -337,8 +337,8 @@ Options:
   --out DIR                    Output directory (default: mazes)
   --help                       Show this help
 
-Each maze gets a map file and a JSON metadata file. Width/height are logical
-cell dimensions; the exported ASCII/PGM map is (2*width+1) by (2*height+1).
+Each maze gets a map file and a JSON metadata file. Width/height are exact
+exported map dimensions; JSON also records the internal cell-grid dimensions.
 )";
 }
 
@@ -379,9 +379,11 @@ Options parseArgs(int argc, char** argv) {
         else if (a == "--out") o.out = value(i, a);
         else throw std::runtime_error("unknown option: " + a);
     }
-    if (o.width < 2 || o.height < 2 || o.count < 1) throw std::runtime_error("width/height must be >= 2 and count >= 1");
-    if (o.width > 10000 || o.height > 10000 || static_cast<long long>(o.width) * o.height > 25000000LL)
-        throw std::runtime_error("maze dimensions are too large (maximum 25 million logical cells)");
+    if (o.width < 5 || o.height < 5 || o.count < 1) throw std::runtime_error("width/height must be >= 5 and count >= 1");
+    const long long cellWidth = (o.width - 1) / 2;
+    const long long cellHeight = (o.height - 1) / 2;
+    if (o.width > 20001 || o.height > 20001 || cellWidth * cellHeight > 25000000LL)
+        throw std::runtime_error("maze dimensions are too large (maximum 25 million internal cells)");
     if (o.algorithm != "dfs" && o.algorithm != "prim" && o.algorithm != "rooms")
         throw std::runtime_error("algorithm must be dfs, prim or rooms");
     if (o.braid < 0 || o.braid > 100 || o.roomDensity < 0 || o.roomDensity > 100)
@@ -397,7 +399,7 @@ Options parseArgs(int argc, char** argv) {
 void generateOne(const Options& o, int index) {
     const std::uint64_t mazeSeed = o.seed + static_cast<std::uint64_t>(index) * 0x9E3779B97F4A7C15ULL;
     std::mt19937_64 rng(mazeSeed);
-    Maze m(o.width, o.height);
+    Maze m((o.width - 1) / 2, (o.height - 1) / 2);
     if (o.algorithm == "prim") generatePrim(m, rng);
     else generateDfs(m, rng);
     if (o.algorithm == "rooms") addRooms(m, rng, o);
@@ -409,8 +411,8 @@ void generateOne(const Options& o, int index) {
     std::ostringstream stem;
     stem << "maze_" << std::setw(6) << std::setfill('0') << (index + 1);
     const bool hasAscii = (o.format == "ascii" || o.format == "both");
-    if (hasAscii) writeAscii(o.out / (stem.str() + ".txt"), m);
-    if (o.format == "pgm" || o.format == "both") writePgm(o.out / (stem.str() + ".pgm"), m);
+    if (hasAscii) writeAscii(o.out / (stem.str() + ".txt"), m, o.width, o.height);
+    if (o.format == "pgm" || o.format == "both") writePgm(o.out / (stem.str() + ".pgm"), m, o.width, o.height);
     writeMetadata(o.out / (stem.str() + ".json"), m, o, mazeSeed, index + 1,
                   hasAscii ? stem.str() + ".txt" : "");
 }
