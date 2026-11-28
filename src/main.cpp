@@ -294,9 +294,9 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
     int passages = 0;
     for (unsigned char v : m.links) passages += ((v & E) != 0) + ((v & S) != 0);
     f << "{\n"
-      << "  \"format_version\": 1,\n"
+      << "  \"format_version\": 2,\n"
       << "  \"generator\": \"maze-gen\",\n"
-      << "  \"generator_version\": \"0.1.0\",\n"
+      << "  \"generator_version\": \"0.2.0\",\n"
       << "  \"map_file\": \"" << jsonEscape(mapFilename) << "\",\n"
       << "  \"algorithm\": \"" << jsonEscape(o.algorithm) << "\",\n"
       << "  \"seed\": " << mazeSeed << ",\n"
@@ -310,6 +310,8 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
       << "  \"passages\": " << passages << ",\n"
       << "  \"start\": {\"x\": " << (2 * sx + 1) << ", \"y\": " << (2 * sy + 1) << "},\n"
       << "  \"exit\": {\"x\": " << (2 * ex + 1) << ", \"y\": " << (2 * ey + 1) << ", \"side\": \"" << sideNames[static_cast<std::size_t>(m.exitDir)] << "\"},\n"
+      << "  \"start_cell\": {\"x\": " << sx << ", \"y\": " << sy << "},\n"
+      << "  \"exit_cell\": {\"x\": " << ex << ", \"y\": " << ey << "},\n"
       << "  \"map_width\": " << o.width << ",\n"
       << "  \"map_height\": " << o.height << "\n"
       << "}\n";
