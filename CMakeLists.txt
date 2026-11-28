@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(maze_gen VERSION 0.1.0 LANGUAGES CXX)
+project(maze_gen VERSION 0.2.0 LANGUAGES CXX)
 
 option(MAZE_GEN_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
