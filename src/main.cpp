@@ -287,7 +287,7 @@ std::string jsonEscape(const std::string& s) {
     return out;
 }
 
-void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::uint64_t mazeSeed, int index) {
+void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::uint64_t mazeSeed, int index, const std::string& mapFilename) {
     std::ofstream f(path);
     if (!f) throw std::runtime_error("cannot write " + path.string());
     const int ex = m.exitCell % m.w, ey = m.exitCell / m.w;
@@ -299,6 +299,7 @@ void writeMetadata(const fs::path& path, const Maze& m, const Options& o, std::u
       << "  \"format_version\": 1,\n"
       << "  \"generator\": \"maze-gen\",\n"
       << "  \"generator_version\": \"0.1.0\",\n"
+      << "  \"map_file\": \"" << jsonEscape(mapFilename) << "\",\n"
       << "  \"algorithm\": \"" << jsonEscape(o.algorithm) << "\",\n"
       << "  \"seed\": " << mazeSeed << ",\n"
       << "  \"index\": " << index << ",\n"
@@ -407,9 +408,11 @@ void generateOne(const Options& o, int index) {
     fs::create_directories(o.out);
     std::ostringstream stem;
     stem << "maze_" << std::setw(6) << std::setfill('0') << (index + 1);
-    if (o.format == "ascii" || o.format == "both") writeAscii(o.out / (stem.str() + ".txt"), m);
+    const bool hasAscii = (o.format == "ascii" || o.format == "both");
+    if (hasAscii) writeAscii(o.out / (stem.str() + ".txt"), m);
     if (o.format == "pgm" || o.format == "both") writePgm(o.out / (stem.str() + ".pgm"), m);
-    writeMetadata(o.out / (stem.str() + ".json"), m, o, mazeSeed, index + 1);
+    writeMetadata(o.out / (stem.str() + ".json"), m, o, mazeSeed, index + 1,
+                  hasAscii ? stem.str() + ".txt" : "");
 }
 
 } // namespace
