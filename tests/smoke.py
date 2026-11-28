@@ -41,7 +41,21 @@ def run_even_dimensions():
         assert meta["exit"]["side"] == "bottom"
         assert grid[-1][meta["exit"]["x"]] == " "
 
+def run_minimum_dimensions():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "out"
+        subprocess.run([
+            str(exe), "--algorithm", "dfs", "--width", "3", "--height", "3",
+            "--count", "1", "--seed", "7", "--exit-side", "right", "--out", str(out)
+        ], check=True, capture_output=True, text=True)
+        grid = (out / "maze_000001.txt").read_text().splitlines()
+        meta = json.loads((out / "maze_000001.json").read_text())
+        assert len(grid) == 3 and all(len(row) == 3 for row in grid)
+        assert sum(row.count("E") for row in grid) == 1
+        assert meta["width"] == 3 and meta["height"] == 3
+
 for algorithm in ("dfs", "prim", "rooms"):
     run_case(algorithm, ("--room-density", "40", "--room-min", "2", "--room-max", "4"))
 run_even_dimensions()
+run_minimum_dimensions()
 print("smoke tests passed")
