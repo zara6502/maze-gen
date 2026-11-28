@@ -80,20 +80,20 @@ Width and height are independent and describe the exact output dimensions. A req
 Each generated maze has a matching set of files:
 
 - `maze_000001.txt` — ASCII map: `#` wall, space passage, `S` start, `E` exit.
-- `maze_000001.json` — generation parameters, seed, start/exit map coordinates, internal cell-grid dimensions (`cell_width`, `cell_height`), passage count, exact map dimensions (`width`, `height`, also repeated as `map_width`, `map_height`), and the relative `map_file` name.
+- `maze_000001.json` — generation parameters, seed, start/exit map coordinates, passage count, exact map dimensions (`width`, `height`), and the relative `map_file` name.
 - `maze_000001.pgm` — optional grayscale preview (`--format pgm` or `both`).
 
-The ASCII map uses a conventional wall-and-passage grid. `width` and `height` always refer to the emitted text map, not the internal generator graph. Internal cell coordinates are available separately in the JSON metadata. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
+The ASCII map uses a conventional wall-and-passage grid. `width` and `height` always refer to the emitted text map. The internal generation representation is not part of the public interface. The exit cell is marked with a single `E`; the wall immediately outside that cell is opened. The start is marked with `S` and is the cell farthest from the exit in passage distance.
 
 For solver benchmarks, the map is intentionally plain text and does not encode solver-specific rules. A consumer can treat `#` as blocked and every other character as traversable, or use the JSON coordinates when it needs explicit start/exit metadata.
 
 ## Reproducibility
 
-The same build, options and base seed produce the same batch. The metadata JSON records exact output width/height, internal cell_width/cell_height, the map_file name, and the per-map seed. Each map gets a derived seed:
+The same build, options and base seed produce the same batch. The metadata JSON records exact output width/height, the map_file name, and the per-map seed. Each map gets a derived seed:
 
 `base_seed + index × 0x9E3779B97F4A7C15` (64-bit unsigned arithmetic).
 
-Metadata format version 2 records the generator version, per-map seed, `map_file`, and exact exported dimensions. A solver can accept this JSON description and locate the matching ASCII map without reconstructing the filename. Reproducibility across different generator versions is not guaranteed.
+Metadata format version 2 records the generator version, per-map seed, `map_file`, and exact output dimensions. A solver can accept this JSON description and locate the matching ASCII map without reconstructing the filename. Reproducibility across different generator versions is not guaranteed.
 
 ## Current scope
 
